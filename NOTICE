@@ -1,0 +1,11 @@
+PelvisProjection
+Copyright 2026 Siam Tahsin Bhuiyan
+
+The Apache License 2.0 applies to index.html, app.css and app.js. Other files
+keep their own licences:
+
+cases/          Adapted from the PENGWIN Task 1 training set, Sang et al.,
+                https://doi.org/10.5281/zenodo.10927452, CC BY 4.0.
+                Changes: table removed, scans cropped, resampled and
+                compressed, fracture locations calculated from the labels.
+lib/font        Plus Jakarta Sans, SIL Open Font License 1.1

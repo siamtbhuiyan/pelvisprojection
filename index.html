@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PelvisProjection</title>
+<meta name="description" content="See how a fractured pelvis looks on X-ray from different angles, and compare it with the CT scan">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%235b4a96%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22/%3E%3Cpath d=%22M16 5v5M16 22v5M5 16h5M22 16h5%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<script>{const r=document.documentElement;let m;try{m=localStorage.getItem('mode')}catch{}r.dataset.mode=m||r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}</script>
+</head>
+<body>
+<header class="in top"><div><h1>PelvisProjection</h1><p>See how a fractured pelvis looks on <span style="white-space:nowrap">X-ray</span> from different angles, and compare it with the CT scan</p></div>
+<div class="modes" role="group" aria-label="Mode"><button type="button" id="mE" aria-pressed="true">Explore</button><button type="button" id="mF" aria-pressed="false">Find the fracture</button></div>
+<button class="theme" id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></header>
+<main class="in">
+<div class="app">
+  <section class="pat"><h2>Patient</h2><div class="strip" id="strip"></div></section>
+  <section class="play" id="play" aria-labelledby="ph" hidden>
+    <h2 id="ph" tabindex="-1"></h2>
+    <p id="pt"></p>
+    <dl class="res" id="res" hidden></dl>
+    <div class="views" id="pv" role="group" aria-label="Views" hidden></div>
+    <div class="row"><button class="btn go" id="pgo" type="button"></button></div>
+    <p class="note" id="pn"></p>
+  </section>
+  <div class="step fr" role="group" aria-label="Fractures"><button id="prev" type="button" aria-label="Previous fracture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="fn" aria-live="polite">&nbsp;</span><button id="next" type="button" aria-label="Next fracture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="quad" id="quad">
+    <div class="pane main" data-p="x" style="--k:#ffd84a"><div class="stage"><canvas id="c" width="640" height="640" tabindex="0" role="img" aria-label="Simulated X-ray of the pelvis. Arrow keys turn the beam."></canvas><canvas id="ov" width="640" height="640" aria-hidden="true"></canvas><i id="xa">Right</i><i id="xb">Left</i><b>X-ray</b><button class="ex" type="button" aria-expanded="false" aria-label="Expand X-ray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="o" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/><path class="s" d="M6 6l12 12M18 6L6 18"/></svg></button><div id="msg" role="status"><span id="mt">Loading the scan</span><button class="btn" id="again" type="button" hidden>Try again</button></div></div><p class="note" id="xn">Drag to turn the beam. Tap to choose a point.</p><div class="leg" id="leg" hidden><span><i class="f"></i>Found</span><span><i class="m"></i>Missed</span><span><i class="g"></i>Your mark, near a fracture</span><span><i class="r">&times;</i>Your mark, not near one</span><button type="button" id="hide">Hide marks</button></div></div>
+    <div class="pane" data-p="ax" style="--k:#6cc9ff"><div class="stage"><canvas id="vax" role="img" aria-label="Axial CT slice"></canvas><i>Right</i><i>Left</i><b>Axial</b><button class="ex" type="button" aria-expanded="false" aria-label="Expand Axial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="o" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/><path class="s" d="M6 6l12 12M18 6L6 18"/></svg></button></div><input type="range" id="sax" min="0" value="0" aria-label="Axial slice"><p class="note">A slice across the body, seen from the feet.</p></div>
+    <div class="pane" data-p="co" style="--k:#86dd8f"><div class="stage"><canvas id="vco" role="img" aria-label="Coronal CT slice"></canvas><i>Right</i><i>Left</i><b>Coronal</b><button class="ex" type="button" aria-expanded="false" aria-label="Expand Coronal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="o" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/><path class="s" d="M6 6l12 12M18 6L6 18"/></svg></button></div><input type="range" id="sco" min="0" value="0" aria-label="Coronal slice"><p class="note">A slice from side to side, seen from the front.</p></div>
+    <div class="pane" data-p="sa" style="--k:#ff9fd2"><div class="stage"><canvas id="vsa" role="img" aria-label="Sagittal CT slice"></canvas><i>Front</i><i>Back</i><b>Sagittal</b><button class="ex" type="button" aria-expanded="false" aria-label="Expand Sagittal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="o" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/><path class="s" d="M6 6l12 12M18 6L6 18"/></svg></button></div><input type="range" id="ssa" min="0" value="0" aria-label="Sagittal slice"><p class="note">A slice from front to back, seen from the left.</p></div>
+  </div>
+  <section class="ctl" aria-label="Beam angle">
+    <div class="views" id="views" role="group" aria-label="Views"></div>
+    <label class="sl" style="margin-top:6px">Tilt<input id="t" type="range" min="-60" max="60" value="0"><output id="to"></output></label>
+    <label class="sl">Turn<input id="r" type="range" min="-90" max="90" value="0"><output id="ro"></output></label>
+    <button class="btn" id="col" type="button" aria-pressed="false" style="margin-top:4px">Colour the fragments</button>
+    <div class="key" id="key" hidden></div>
+    <p class="note" id="cn" hidden></p>
+  </section>
+  <section class="along" aria-labelledby="hg">
+    <h2 id="hg">Along the ray</h2>
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <canvas id="g" role="img" aria-label="CT values along the ray, from the front to the back"></canvas>
+    <div class="key"><span><i style="background:var(--bone)"></i>Bone</span><span><i style="background:var(--tissue)"></i>Other tissue</span><span><i style="background:var(--mark)"></i>Fracture</span></div>
+  </section>
+</div>
+<section class="notes" aria-labelledby="ht">
+  <h2 id="ht">Terms</h2>
+  <div class="draw">
+    <figure><svg viewBox="0 0 290 210" role="img" aria-label="Box standing for the body, with the axial plane shown inside it"><polygon points="78,120 170,120 216,90 124,90" fill="var(--ax)" fill-opacity=".55" stroke="var(--ax)" stroke-width="2"/><g fill="none" stroke="var(--soft)" stroke-width="1.5"><path d="M78 176L170 176"/><path d="M170 176L216 146"/><path d="M78 64L170 64"/><path d="M170 64L216 34"/><path d="M216 34L124 34"/><path d="M124 34L78 64"/><path d="M78 176L78 64"/><path d="M170 176L170 64"/><path d="M216 146L216 34"/></g><text x="147" y="24" text-anchor="middle">Head</text><text x="124" y="200" text-anchor="middle">Feet</text><text x="70" y="124" text-anchor="end">Right</text><text x="226" y="100">Left</text></svg><figcaption><h3>Axial plane</h3>Divides the body into upper and lower parts.</figcaption></figure>
+    <figure><svg viewBox="0 0 290 210" role="img" aria-label="Box standing for the body, with the coronal plane shown inside it"><polygon points="101,161 193,161 193,49 101,49" fill="var(--co)" fill-opacity=".55" stroke="var(--co)" stroke-width="2"/><g fill="none" stroke="var(--soft)" stroke-width="1.5"><path d="M78 176L170 176"/><path d="M170 176L216 146"/><path d="M78 64L170 64"/><path d="M170 64L216 34"/><path d="M216 34L124 34"/><path d="M124 34L78 64"/><path d="M78 176L78 64"/><path d="M170 176L170 64"/><path d="M216 146L216 34"/></g><text x="147" y="24" text-anchor="middle">Head</text><text x="124" y="200" text-anchor="middle">Feet</text><text x="70" y="124" text-anchor="end">Right</text><text x="226" y="100">Left</text></svg><figcaption><h3>Coronal plane</h3>Divides the body into front and back parts.</figcaption></figure>
+    <figure><svg viewBox="0 0 290 210" role="img" aria-label="Box standing for the body, with the sagittal plane shown inside it"><polygon points="124,176 170,146 170,34 124,64" fill="var(--sa)" fill-opacity=".55" stroke="var(--sa)" stroke-width="2"/><g fill="none" stroke="var(--soft)" stroke-width="1.5"><path d="M78 176L170 176"/><path d="M170 176L216 146"/><path d="M78 64L170 64"/><path d="M170 64L216 34"/><path d="M216 34L124 34"/><path d="M124 34L78 64"/><path d="M78 176L78 64"/><path d="M170 176L170 64"/><path d="M216 146L216 34"/></g><text x="147" y="24" text-anchor="middle">Head</text><text x="124" y="200" text-anchor="middle">Feet</text><text x="70" y="124" text-anchor="end">Right</text><text x="226" y="100">Left</text></svg><figcaption><h3>Sagittal plane</h3>Divides the body into left and right parts.</figcaption></figure>
+  </div>
+  <div class="draw two">
+    <figure><svg viewBox="0 0 380 210" role="img" aria-label="Patient lying on the back, seen from the side, with the X-ray source above for AP, towards the head for inlet and towards the feet for outlet"><rect x="60" y="132" width="260" height="38" rx="19" fill="var(--tissue)" stroke="var(--soft)"/><circle cx="42" cy="151" r="17" fill="var(--tissue)" stroke="var(--soft)"/><text x="42" y="192" text-anchor="middle">Head</text><text x="330" y="192" text-anchor="middle">Feet</text><path d="M190 38L190 150" stroke="var(--vio)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="190" cy="38" r="6" fill="var(--vio)"/><text x="190" y="26" text-anchor="middle">Front (AP)</text><path d="M118 64L190 150" stroke="var(--vio)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="118" cy="64" r="6" fill="var(--vio)"/><text x="106" y="68" text-anchor="end">Inlet</text><path d="M262 64L190 150" stroke="var(--vio)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="262" cy="64" r="6" fill="var(--vio)"/><text x="274" y="68" text-anchor="start">Outlet</text></svg><figcaption><h3>Tilt</h3>Moves the X-ray source towards the head or the feet. The patient lies on their back.</figcaption></figure>
+    <figure><svg viewBox="0 0 380 210" role="img" aria-label="Patient lying on the back, seen from the feet, with the X-ray source above for AP, 45 degrees to either side for the obliques and at the left for the side view"><ellipse cx="190" cy="150" rx="66" ry="36" fill="var(--tissue)" stroke="var(--soft)"/><text x="112" y="172" text-anchor="end">Right</text><text x="262" y="178">Left</text><path d="M190 38L190 150" stroke="var(--vio)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="190" cy="38" r="6" fill="var(--vio)"/><text x="190" y="26" text-anchor="middle">Front (AP)</text><path d="M111 71L190 150" stroke="var(--vio)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="111" cy="71" r="6" fill="var(--vio)"/><text x="99" y="75" text-anchor="end">Oblique right</text><path d="M269 71L190 150" stroke="var(--vio)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="269" cy="71" r="6" fill="var(--vio)"/><text x="281" y="75" text-anchor="start">Oblique left</text><path d="M302 150L190 150" stroke="var(--vio)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="302" cy="150" r="6" fill="var(--vio)"/><text x="312" y="155" text-anchor="start">Side</text></svg><figcaption><h3>Turn</h3>Moves the X-ray source towards the patient's right or left. Here the patient is seen from the feet.</figcaption></figure>
+  </div>
+  <dl>
+    <div><dt>DRR (digitally reconstructed radiograph)</dt><dd>An X-ray image calculated from a CT scan. One ray passes through the scan for each pixel, and the CT values along the ray are added up. A higher total gives a brighter pixel.</dd></div>
+    <div><dt>Ray</dt><dd>The straight line from the X-ray source to one pixel. It is the dashed yellow line on the CT slices.</dd></div>
+    <div><dt>Front view (AP)</dt><dd>AP means anterior-posterior. The beam enters at the front of the body and leaves at the back.</dd></div>
+    <div><dt>Inlet view</dt><dd>The source is tilted towards the head. The image looks down into the pelvic ring.</dd></div>
+    <div><dt>Outlet view</dt><dd>The source is tilted towards the feet. The sacrum is seen from the front.</dd></div>
+    <div><dt>Oblique views</dt><dd>The beam is turned 45&deg; to one side. The two views together are called Judet views.</dd></div>
+    <div><dt>CT value (HU, Hounsfield units)</dt><dd>How strongly a tissue blocks X-rays. Air is &minus;1000, water is 0, and bone is higher.</dd></div>
+    <div><dt>Sacrum</dt><dd>The triangular bone at the base of the spine, between the two hipbones.</dd></div>
+    <div><dt>Hipbone</dt><dd>The large bone on each side of the pelvis. The hip socket is part of it.</dd></div>
+    <div><dt>Pubic symphysis</dt><dd>The joint between the two hipbones at the front of the pelvis.</dd></div>
+    <div><dt>Fragment</dt><dd>A piece of a broken bone. The fragments and their numbers come from the dataset. Fragment 1 is not coloured.</dd></div>
+    <div><dt>Fracture</dt><dd>A place where a bone is divided into fragments. The dataset labels the bone fragments but not the fractures, so each fracture is located where two fragments of the same bone face each other. A fracture can be missing if its fragments have moved far apart.</dd></div>
+  </dl>
+  <div class="how"><h2>Find the fracture</h2>
+    <p>Mark the fractures on the front view first, then on the other views. A mark counts for every labelled fracture within 10 mm of it on the image. Fractures within 10 mm of each other in the scan count as one.</p>
+    <p>The six patients are different from those in Explore and appear in random order. Every patient has at least one fracture. A mark can be on something that is not labelled in the dataset. The result does not measure skill in reading real X-rays.</p></div>
+  <div class="cols">
+    <div><h2>Limits</h2><ul>
+      <li>For teaching. Not for diagnosis or for choosing views. The page describes the dataset labels and does not give a clinical assessment.</li>
+      <li>The simulation does not include scatter, noise or X-ray energy, and gives extra weight to bone. Real X-rays have less contrast.</li>
+      <li>The view buttons use the same angles for everyone. Real inlet and outlet angles differ between patients.</li>
+      <li>The scans were resampled to 1 mm and compressed, so very thin cracks can be lost.</li>
+      <li>Only the sacrum and hipbones are labelled. Other bones, such as the thigh bones, are not.</li>
+      <li>The dataset labels bone fragments only. Gaps between bones, such as at the pubic symphysis, are not labelled.</li>
+      <li>The images end where the CT scan was cropped.</li></ul></div>
+    <div><h2>Source</h2>
+      <p>CT scans and fragment labels: <a href="https://doi.org/10.5281/zenodo.10927452" target="_blank" rel="noopener">PENGWIN Task 1 training set</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: table removed, scans cropped, resampled and compressed.</p>
+      <p>Explore uses cases 019, 026, 042, 021, 031 and 024. Find the fracture uses cases 008, 018, 029, 032, 046 and 049.</p>
+      <p>Papers: <a href="https://doi.org/10.1109/TMI.2025.3650126" target="_blank" rel="noopener">Sang et al., IEEE Transactions on Medical Imaging, 2025</a> and <a href="https://doi.org/10.1007/978-3-031-43996-4_30" target="_blank" rel="noopener">Liu et al., MICCAI 2023</a>.</p>
+      <p>Thank you to the PENGWIN authors for sharing the scans and labels openly.</p>
+      <p>Built by <a href="https://siamtbhuiyan.github.io" target="_blank" rel="noopener">Siam Tahsin Bhuiyan</a>. <a href="https://github.com/siamtbhuiyan/pelvisprojection" target="_blank" rel="noopener">Code on GitHub</a>.</p></div>
+  </div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
